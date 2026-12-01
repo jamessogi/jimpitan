@@ -198,8 +198,9 @@ try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{if
 const rp=n=>"Rp "+n.toLocaleString("id-ID");
 const BL=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"],HR=["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
 const K="jimpitan-ui-v1";
-let S={cfg:{rt:"04",rw:"02",tarif:500},warga:[{id:1,name:"Bp. Suryanto",kk:1},{id:2,name:"Bp. Hendra Wijaya",kk:2},{id:3,name:"Ibu Hj. Siti Aminah",kk:1},{id:4,name:"Bp. Darmawan",kk:1},{id:5,name:"Ibu Rina Susanti",kk:1},{id:6,name:"Bp. Joko Prasetyo",kk:1},{id:7,name:"Ibu Wati",kk:1},{id:8,name:"Bp. Agus Salim",kk:1}],rec:{},nid:9};
-try{const r=localStorage.getItem(K);if(r)S=JSON.parse(r)}catch(e){}S.kas=S.kas||{};S.done=S.done||{};
+const VER="3";let FIRST=true,lock=false;
+let S={cfg:{rt:"",rw:"",tarif:500},warga:[],rec:{},nid:1};
+try{const r=localStorage.getItem(K);if(r){S=JSON.parse(r);FIRST=false}}catch(e){}S.kas=S.kas||{};S.done=S.done||{};
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const parse=s=>{const p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2])};
@@ -214,7 +215,7 @@ const kBad=()=>Object.keys(S.rec).filter(d=>S.kas[d]&&Object.keys(S.rec[d]).leng
 const day=()=>{const r=S.rec[date]||{},dn=S.done[date]||{},o={};for(const k in r)if(!dn[k])o[k]=r[k];return o};
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),1700)}
 function rec(id,a){const d=S.rec[date]=S.rec[date]||{};const n=new Date();d[id]={a,e:wt(id),t:String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0")};if(S.done[date])delete S.done[date][id];save()}
-function head(){$("ttl").textContent="Jimpitan RT "+S.cfg.rt+" / RW "+S.cfg.rw;$("sub").textContent="Setoran: "+rp(S.cfg.tarif)+" per KK setiap malam"}
+function head(){$("ttl").textContent=S.cfg.rt||S.cfg.rw?"Jimpitan RT "+S.cfg.rt+" / RW "+S.cfg.rw:"Jimpitan Warga";$("sub").textContent="Setoran: "+rp(S.cfg.tarif)+" per KK setiap malam"}
 function ronda(){
   const d=day(),W=S.warga,ok=w=>d[w.id]&&d[w.id].a>0,done=W.filter(ok),pend=W.filter(w=>!ok(w));
   $("dlbl").textContent=lbl(date);$("tgl").value=date;
@@ -226,7 +227,7 @@ function ronda(){
     return `<div class="card${z?" zero":""}"><div class="ph"><span class="nm">${w.name}</span><span class="tg${w.kk>1?" m":""}">${w.kk} KK • Setoran ${rp(t).slice(3)}</span></div><div class="ch">`+
     [0,500,1000,2000].map(a=>`<button class="c" data-id="${w.id}" data-a="${a}" aria-pressed="${v===a}">${a.toLocaleString("id-ID")}</button>`).join("")+
     `<input type="number" inputmode="numeric" min="0" placeholder="Lain..." data-id="${w.id}" class="${pre?"":"on"}" value="${pre?"":v}"><button class="ok" data-ok="${w.id}">OK</button></div></div>`}).join("");
-  $("list").innerHTML=h||'<div class="card empty">Tidak ada warga.</div>';
+  $("list").innerHTML=h||('<div class="card empty">'+(S.warga.length?'Tidak ada warga yang cocok.':'Belum ada warga. Tambahkan di tab Warga &amp; KK atau impor dari Excel.')+'</div>');
 }
 function wargaTab(){
   $("wl").innerHTML=S.warga.map(w=>`<div class="row"><div><b>${w.name}</b><small>${w.kk} KK • ${rp(tarif(w))} / malam</small></div><div style="display:flex;gap:6px"><button class="btn alt" data-we="${w.id}">Ubah</button><button class="btn del" data-wd="${w.id}">Hapus</button></div></div>`).join("")||'<div class="empty">Belum ada warga.</div>'}
@@ -249,8 +250,20 @@ $("list").onclick=e=>{
     let a=inp.value!==""?Math.round(+inp.value):(sel[id]??tarif(w));rec(id,a);delete sel[id];ronda();toast(a>0?"Tersimpan ✓":"Nominal 0 dihitung belum setor");return}
   const u=e.target.closest("[data-u]");if(u){const id=+u.dataset.u;sel[id]=S.rec[date][id].a;delete S.rec[date][id];save();ronda()}};
 $("list").onchange=e=>{const i=e.target;if(i.matches("input")&&i.value!==""){sel[i.dataset.id]=Math.round(+i.value);i.classList.add("on");i.parentNode.querySelectorAll(".c").forEach(c=>c.setAttribute("aria-pressed","false"))}};
-function modal(h){$("sh").innerHTML=h;$("mb").hidden=false}const close=()=>{$("mb").hidden=true};
-$("mb").onclick=e=>{if(e.target.id==="mb"||e.target.dataset.x!==undefined)close()};
+function modal(h){$("sh").innerHTML=h;$("mb").hidden=false}const close=()=>{lock=false;$("mb").hidden=true};
+$("mb").onclick=e=>{if(e.target.id==="mb"&&lock)return;if(e.target.id==="mb"||e.target.dataset.x!==undefined)close()};
+function guide(){modal(`<h2>Panduan singkat</h2><div style="font-size:13px;line-height:1.55">
+<p style="margin:8px 0 0"><b>1. Pasang di layar utama.</b> Buka lewat Chrome, tekan menu ⋮ lalu "Instal aplikasi" / "Tambahkan ke layar utama". (iPhone: Safari → Bagikan → Tambah ke Layar Utama.)</p>
+<p style="margin:8px 0 0"><b>2. Isi data warga.</b> Tab Warga &amp; KK: tambah satu per satu, atau "Unduh format", isi di Excel, lalu "Impor file".</p>
+<p style="margin:8px 0 0"><b>3. Catat setoran.</b> Tab Ronda: pilih nominal tiap warga lalu tekan OK. Tanggal bisa diganti di bagian atas.</p>
+<p style="margin:8px 0 0"><b>4. Setor ke kas.</b> Setelah ronda selesai, tekan "Setor ke Kas".</p>
+<p style="margin:8px 0 0"><b>5. Buku Kas.</b> Centang tanggal lalu pilih Laporan (Excel/PDF/gambar), Lihat, Edit, atau Hapus. Laporan beberapa hari menampilkan setoran / kekurangan.</p>
+<p style="margin:8px 0 0"><b>6. Cadangkan rutin.</b> Pengaturan → Cadangkan, lalu kirim file ke diri sendiri (WhatsApp/Drive). Gunakan Pulihkan untuk memuat kembali atau pindah HP.</p>
+<p style="margin:8px 0 0"><b>7. Perlu diingat.</b> Data tersimpan di HP ini saja. Satu HP untuk satu grup ronda. Buka lewat Chrome, bukan browser di dalam WhatsApp.</p></div><button class="btn" data-x style="width:100%;margin-top:12px">Tutup</button>`)}
+function setup(){lock=true;modal(`<h2>Selamat datang 👋</h2><p style="margin:4px 0 8px;color:var(--mut);font-size:13px">Atur grup ronda Anda. Data tersimpan di HP ini saja.</p><label>RT</label><input id="s1" inputmode="numeric" placeholder="mis. 04"><label>RW</label><input id="s2" inputmode="numeric" placeholder="mis. 02"><label>Setoran per KK per malam (Rp)</label><input id="s3" type="number" inputmode="numeric" value="500"><button class="btn" id="ssv" style="width:100%;margin-top:12px">Mulai</button><button class="btn alt" id="spl" style="width:100%;margin-top:8px">Pulihkan dari file cadangan</button><input type="file" id="sbf" accept=".json,application/json" hidden><p style="margin:10px 0 0;text-align:center;font-size:11.5px;color:var(--mut)">Jimpitan Warga · versi ${VER}</p>`);
+  $("ssv").onclick=()=>{const rt=$("s1").value.replace(/[<>"&`]/g,"").trim(),rw=$("s2").value.replace(/[<>"&`]/g,"").trim();if(!rt||!rw){toast("RT dan RW wajib diisi");return}S.cfg={rt,rw,tarif:Math.max(0,Math.round(+$("s3").value)||500)};save();close();head();tab=2;nav();toast("Tambahkan warga, atau impor dari Excel")};
+  $("spl").onclick=()=>$("sbf").click();
+  $("sbf").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{S=cleanBk(JSON.parse(await f.text()));save();close();head();nav();toast("Data dipulihkan ✓")}catch(x){toast("File cadangan tidak valid")}}}
 const cleanBk=j=>{if(!j||!j.cfg||!Array.isArray(j.warga)||typeof j.rec!=="object")throw 0;const cx=t=>String(t).replace(/[<>"&`]/g,""),ok=d=>/^\d{4}-\d{2}-\d{2}$/.test(d),tm=t=>String(t||"-").replace(/[^0-9:\-]/g,"").slice(0,5)||"-";
   const o={cfg:{rt:cx(j.cfg.rt||"04"),rw:cx(j.cfg.rw||"02"),tarif:Math.max(0,Math.round(+j.cfg.tarif)||500)},warga:[],rec:{},kas:{},done:{},nid:1};
   j.warga.forEach(w=>{const id=Math.round(+w.id),n=w&&w.name?cx(w.name).trim():"";if(!id||!n)return;const x={id,name:n,kk:Math.max(1,Math.round(+w.kk)||1)};if(w.s&&ok(w.s))x.s=w.s;o.warga.push(x);o.nid=Math.max(o.nid,id+1)});
@@ -258,7 +271,8 @@ const cleanBk=j=>{if(!j||!j.cfg||!Array.isArray(j.warga)||typeof j.rec!=="object
   Object.keys(j.rec).forEach(d=>{if(!ok(d))return;const r={};Object.keys(j.rec[d]||{}).forEach(i=>{const x=j.rec[d][i],a=x?Math.round(+x.a):-1;if(!ids.has(i)||!(a>=0))return;r[i]={a,t:tm(x.t)};if(x.e!=null&&+x.e>=0)r[i].e=Math.round(+x.e)});if(Object.keys(r).length)o.rec[d]=r});
   Object.keys(j.kas||{}).forEach(d=>{const k=j.kas[d];if(o.rec[d]&&k&&+k.a>=0)o.kas[d]={a:Math.round(+k.a),t:tm(k.t)}});
   Object.keys(j.done||{}).forEach(d=>{if(!o.rec[d])return;o.done[d]={};Object.keys(j.done[d]||{}).forEach(i=>{if(ids.has(i)&&o.rec[d][i])o.done[d][i]=1})});return o};
-$("atur").onclick=()=>{modal(`<h2>Pengaturan</h2><label>RT</label><input id="a1" value="${S.cfg.rt}"><label>RW</label><input id="a2" value="${S.cfg.rw}"><label>Setoran per KK per malam (Rp)</label><input id="a3" type="number" inputmode="numeric" value="${S.cfg.tarif}"><label>Tampilan</label><div class="seg" id="seg"><button data-th="light" aria-pressed="${getTh()==='light'}">Terang</button><button data-th="dark" aria-pressed="${getTh()==='dark'}">Gelap</button><button data-th="auto" aria-pressed="${getTh()==='auto'}">Otomatis</button></div><label>Cadangan data</label><div class="f" style="margin-top:0"><button class="btn alt" id="bkx" style="flex:1">Cadangkan</button><button class="btn alt" id="bki" style="flex:1">Pulihkan</button></div><input type="file" id="bkf" accept=".json,application/json" hidden><div class="f"><button class="btn alt" data-x style="flex:1">Batal</button><button class="btn" id="asv" style="flex:1">Simpan</button></div>`);
+$("atur").onclick=()=>{modal(`<h2>Pengaturan</h2><label>RT</label><input id="a1" value="${S.cfg.rt}"><label>RW</label><input id="a2" value="${S.cfg.rw}"><label>Setoran per KK per malam (Rp)</label><input id="a3" type="number" inputmode="numeric" value="${S.cfg.tarif}"><label>Tampilan</label><div class="seg" id="seg"><button data-th="light" aria-pressed="${getTh()==='light'}">Terang</button><button data-th="dark" aria-pressed="${getTh()==='dark'}">Gelap</button><button data-th="auto" aria-pressed="${getTh()==='auto'}">Otomatis</button></div><label>Cadangan data</label><div class="f" style="margin-top:0"><button class="btn alt" id="bkx" style="flex:1">Cadangkan</button><button class="btn alt" id="bki" style="flex:1">Pulihkan</button></div><input type="file" id="bkf" accept=".json,application/json" hidden><div class="f"><button class="btn alt" data-x style="flex:1">Batal</button><button class="btn" id="asv" style="flex:1">Simpan</button></div><button class="btn alt" id="pdn" style="width:100%;margin-top:10px">Panduan singkat</button><p style="margin:10px 0 0;text-align:center;font-size:11.5px;color:var(--mut)">Jimpitan Warga · versi ${VER}</p>`);
+  $("pdn").onclick=guide;
   $("seg").onclick=e=>{const b=e.target.closest("[data-th]");if(!b)return;try{localStorage.setItem("jimpitan-theme",b.dataset.th)}catch(x){}applyTh(b.dataset.th);$("seg").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))};
   $("bkx").onclick=async()=>{try{await DL.save({filename:"Cadangan_Jimpitan_"+iso(new Date())+".json",data:new Blob([JSON.stringify(S)],{type:"application/json"})});toast("Cadangan diunduh ✓")}catch(e){toast("Gagal mengunduh")}};
   $("bki").onclick=()=>$("bkf").click();
@@ -424,7 +438,9 @@ $("kexp").onclick=()=>{const r=repK();if(!r.rows.length){toast(ksel.size?"Belum 
   modal(`<h2>Jenis laporan</h2><p style="margin:0 0 10px;color:var(--mut);font-size:13px">${ksel.size} tanggal terpilih.</p><div style="display:flex;flex-direction:column;gap:8px"><button class="btn alt" id="kr1">Rincian per warga per hari</button><button class="btn alt" id="kr2">Ringkasan per tanggal</button></div><button class="btn del" data-x style="width:100%;margin-top:10px">Batal</button>`);
   $("kr1").onclick=()=>{close();pickExp(repK())};$("kr2").onclick=()=>{close();pickExp(repKS())}};
 addEventListener("scroll",()=>{$("up").hidden=scrollY<400},{passive:true});$("up").onclick=()=>scrollTo({top:0,behavior:"smooth"});
-$("v1").appendChild($("act"));head();nav();
+$("v1").appendChild($("act"));head();nav();if(FIRST)setup();
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+if(/; wv\)|FBAN|FBAV|Instagram/i.test(navigator.userAgent||"")){const w=document.createElement("div");w.style.cssText="position:fixed;left:10px;right:10px;bottom:84px;z-index:50;background:#fff3cd;color:#664d03;border-radius:12px;padding:10px 12px;font-size:12.5px;box-shadow:0 4px 14px rgba(0,0,0,.2)";w.textContent="Disarankan membuka aplikasi ini lewat Chrome agar data tersimpan dan laporan bisa diunduh. (ketuk untuk menutup)";w.onclick=()=>w.remove();document.body.appendChild(w)}
 </script><script>
 if("serviceWorker"in navigator){
   const had=navigator.serviceWorker.controller;let reloaded=false;

@@ -1,4 +1,4 @@
-const V = 'jimpitan-v2';   // naikkan angkanya setiap kali update (v3, v4, ...)
+const V = 'jimpitan-v3';   // naikkan angkanya setiap kali update (v3, v4, ...)
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
