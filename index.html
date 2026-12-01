@@ -177,7 +177,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-off
 <body><div class="app">
 <header><div class="logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M15 9c-.5-1-1.5-1.5-3-1.5-1.7 0-3 .8-3 2s1.2 1.7 3 2 3 .8 3 2-1.3 2-3 2c-1.5 0-2.5-.5-3-1.5M12 6v1.5M12 16.5V18"/></svg></div>
 <div class="hd"><h1 id="ttl"></h1><p id="sub"></p></div>
-<button class="atur" id="atur"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Atur</button></header>
+<button class="atur" id="sync" style="padding:6px 9px;font-size:12px">Lokal</button><button class="atur" id="atur"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Atur</button></header>
 <main>
 <section id="v1">
 <div class="card"><div class="dt"><div><span class="lbl">Tanggal Ronda</span><b id="dlbl"></b></div><input type="date" id="tgl"></div>
@@ -201,7 +201,7 @@ const K="jimpitan-ui-v1";
 const VER="3";let FIRST=true,lock=false;
 let S={cfg:{rt:"",rw:"",tarif:500},warga:[],rec:{},nid:1};
 try{const r=localStorage.getItem(K);if(r){S=JSON.parse(r);FIRST=false}}catch(e){}S.kas=S.kas||{};S.done=S.done||{};
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}window.SYNC&&SYNC.dirty()};
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const parse=s=>{const p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2])};
 const lbl=s=>{const d=parse(s);return HR[d.getDay()]+", "+String(d.getDate()).padStart(2,"0")+" "+BL[d.getMonth()]+" "+d.getFullYear()};
@@ -259,10 +259,10 @@ function guide(){modal(`<h2>Panduan singkat</h2><div style="font-size:13px;line-
 <p style="margin:8px 0 0"><b>4. Setor ke kas.</b> Setelah ronda selesai, tekan "Setor ke Kas".</p>
 <p style="margin:8px 0 0"><b>5. Buku Kas.</b> Centang tanggal lalu pilih Laporan (Excel/PDF/gambar), Lihat, Edit, atau Hapus. Laporan beberapa hari menampilkan setoran / kekurangan.</p>
 <p style="margin:8px 0 0"><b>6. Cadangkan rutin.</b> Pengaturan → Cadangkan, lalu kirim file ke diri sendiri (WhatsApp/Drive). Gunakan Pulihkan untuk memuat kembali atau pindah HP.</p>
-<p style="margin:8px 0 0"><b>7. Perlu diingat.</b> Data tersimpan di HP ini saja. Satu HP untuk satu grup ronda. Buka lewat Chrome, bukan browser di dalam WhatsApp.</p></div><button class="btn" data-x style="width:100%;margin-top:12px">Tutup</button>`)}
-function setup(){lock=true;modal(`<h2>Selamat datang 👋</h2><p style="margin:4px 0 8px;color:var(--mut);font-size:13px">Atur grup ronda Anda. Data tersimpan di HP ini saja.</p><label>RT</label><input id="s1" inputmode="numeric" placeholder="mis. 04"><label>RW</label><input id="s2" inputmode="numeric" placeholder="mis. 02"><label>Setoran per KK per malam (Rp)</label><input id="s3" type="number" inputmode="numeric" value="500"><button class="btn" id="ssv" style="width:100%;margin-top:12px">Mulai</button><button class="btn alt" id="spl" style="width:100%;margin-top:8px">Pulihkan dari file cadangan</button><input type="file" id="sbf" accept=".json,application/json" hidden><p style="margin:10px 0 0;text-align:center;font-size:11.5px;color:var(--mut)">Jimpitan Warga · versi ${VER}</p>`);
+<p style="margin:8px 0 0"><b>7. Perlu diingat.</b> Data tersimpan di HP ini. Tombol di pojok atas (Lokal/Online) untuk masuk ke grup online dengan kode grup + PIN agar data sama di semua HP. Buka lewat Chrome, bukan browser di dalam WhatsApp.</p></div><button class="btn" data-x style="width:100%;margin-top:12px">Tutup</button>`)}
+function setup(){lock=true;modal(`<h2>Selamat datang 👋</h2><p style="margin:4px 0 8px;color:var(--mut);font-size:13px">Atur grup ronda Anda. Data tersimpan di HP ini saja.</p><label>RT</label><input id="s1" inputmode="numeric" placeholder="mis. 04"><label>RW</label><input id="s2" inputmode="numeric" placeholder="mis. 02"><label>Setoran per KK per malam (Rp)</label><input id="s3" type="number" inputmode="numeric" value="500"><button class="btn" id="ssv" style="width:100%;margin-top:12px">Mulai</button><button class="btn alt" id="spl" style="width:100%;margin-top:8px">Pulihkan dari file cadangan</button><button class="btn alt" id="sjo" style="width:100%;margin-top:8px">Masuk ke grup online</button><input type="file" id="sbf" accept=".json,application/json" hidden><p style="margin:10px 0 0;text-align:center;font-size:11.5px;color:var(--mut)">Jimpitan Warga · versi ${VER}</p>`);
   $("ssv").onclick=()=>{const rt=$("s1").value.replace(/[<>"&`]/g,"").trim(),rw=$("s2").value.replace(/[<>"&`]/g,"").trim();if(!rt||!rw){toast("RT dan RW wajib diisi");return}S.cfg={rt,rw,tarif:Math.max(0,Math.round(+$("s3").value)||500)};save();close();head();tab=2;nav();toast("Tambahkan warga, atau impor dari Excel")};
-  $("spl").onclick=()=>$("sbf").click();
+  $("spl").onclick=()=>$("sbf").click();$("sjo").onclick=()=>{close();SYNC.open()};
   $("sbf").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{S=cleanBk(JSON.parse(await f.text()));save();close();head();nav();toast("Data dipulihkan ✓")}catch(x){toast("File cadangan tidak valid")}}}
 const cleanBk=j=>{if(!j||!j.cfg||!Array.isArray(j.warga)||typeof j.rec!=="object")throw 0;const cx=t=>String(t).replace(/[<>"&`]/g,""),ok=d=>/^\d{4}-\d{2}-\d{2}$/.test(d),tm=t=>String(t||"-").replace(/[^0-9:\-]/g,"").slice(0,5)||"-";
   const o={cfg:{rt:cx(j.cfg.rt||"04"),rw:cx(j.cfg.rw||"02"),tarif:Math.max(0,Math.round(+j.cfg.tarif)||500)},warga:[],rec:{},kas:{},done:{},nid:1};
@@ -441,6 +441,79 @@ addEventListener("scroll",()=>{$("up").hidden=scrollY<400},{passive:true});$("up
 $("v1").appendChild($("act"));head();nav();if(FIRST)setup();
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 if(/; wv\)|FBAN|FBAV|Instagram/i.test(navigator.userAgent||"")){const w=document.createElement("div");w.style.cssText="position:fixed;left:10px;right:10px;bottom:84px;z-index:50;background:#fff3cd;color:#664d03;border-radius:12px;padding:10px 12px;font-size:12.5px;box-shadow:0 4px 14px rgba(0,0,0,.2)";w.textContent="Disarankan membuka aplikasi ini lewat Chrome agar data tersimpan dan laporan bisa diunduh. (ketuk untuk menutup)";w.onclick=()=>w.remove();document.body.appendChild(w)}
+</script><script>
+(function(){
+const API="https://script.google.com/macros/s/AKfycbzknX3jn0hPQCQAkbkGFKorkQB82awJNZUjjBDMvLtH_LY-SBCYe5qsUY1MBtgwRbLi3A/exec",KS="jimpitan-sync-v1",POLL=45000;
+let C={grup:"",pin:"",base:{},last:""},busy=false,again=false,tmr=null,ver=0,fin={};
+try{const r=JSON.parse(localStorage.getItem(KS)||"null");if(r&&r.grup)C=Object.assign(C,r)}catch(e){}
+const sv=()=>{try{localStorage.setItem(KS,JSON.stringify(C))}catch(e){}};
+const pOf=d=>d.slice(0,7)+(+d.slice(8,10)<=15?"a":"b");
+const kp=k=>(k==="cfg"||k[0]==="w")?"master":pOf(k.split(":")[1]);
+function flat(){const m={};if(S.cfg&&(S.cfg.rt||S.cfg.rw))m.cfg=JSON.stringify(S.cfg);
+ S.warga.forEach(w=>{m["w:"+w.id]=JSON.stringify(w)});
+ for(const d in S.rec)for(const i in S.rec[d])m["r:"+d+":"+i]=JSON.stringify(S.rec[d][i]);
+ for(const d in S.kas)m["k:"+d]=JSON.stringify(S.kas[d]);
+ for(const d in S.done)for(const i in S.done[d])m["d:"+d+":"+i]=JSON.stringify(S.done[d][i]);return m}
+const group=m=>{const g={};for(const k in m)(g[kp(k)]=g[kp(k)]||{})[k]=m[k];return g};
+const ser=m=>{const o={};for(const k in m)o[k]=JSON.parse(m[k]);return JSON.stringify(o)};
+const de=j=>{const o=JSON.parse(j),m={};for(const k in o)m[k]=JSON.stringify(o[k]);return m};
+const eq=(a,b)=>{const k=Object.keys(a);return k.length===Object.keys(b).length&&k.every(x=>a[x]===b[x])};
+function merge(l,b,s){const r=Object.assign({},s);for(const k in Object.assign({},l,b))if(l[k]!==b[k]){if(l[k]===undefined)delete r[k];else r[k]=l[k]}return r}
+function apply(m){const o={cfg:null,warga:[],rec:{},kas:{},done:{}};
+ for(const k in m){const v=JSON.parse(m[k]),p=k.split(":");
+  if(k==="cfg")o.cfg=v;else if(p[0]==="w")o.warga.push(v);
+  else if(p[0]==="r")(o.rec[p[1]]=o.rec[p[1]]||{})[p[2]]=v;
+  else if(p[0]==="k")o.kas[p[1]]=v;
+  else if(p[0]==="d")(o.done[p[1]]=o.done[p[1]]||{})[p[2]]=v}
+ o.warga.sort((a,b)=>a.id-b.id);
+ if(o.cfg)S.cfg=o.cfg;S.warga=o.warga;S.rec=o.rec;S.kas=o.kas;S.done=o.done;
+ S.nid=Math.max(S.nid||1,...o.warga.map(w=>w.id+1))}
+const LB={lokal:"Lokal",sync:"Sinkron…",tunda:"Menyimpan…",ok:"Online ✓",offline:"Offline",gagal:"Gagal"};
+function set(s){const b=$("sync");if(b){b.textContent=LB[s]||s;b.dataset.s=s}}
+async function call(q,soft){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),25000);
+ try{const r=await fetch(API,{method:"POST",body:JSON.stringify(Object.assign({grup:C.grup,pin:C.pin},q)),signal:ac.signal}),j=await r.json();
+  if(!j.ok&&!(soft&&j.galat==="bentrok")){const e=new Error(j.galat||"galat");e.galat=j.galat||"galat";throw e}return j}finally{clearTimeout(t)}}
+function render(){head();if(!$("mb").hidden)return;if(tab===1)ronda();else if(tab===2)wargaTab();else kas()}
+async function run(){
+ if(!C.grup)return;if(busy){again=true;return}
+ busy=true;again=false;const v0=ver;set("sync");
+ try{let ok=false;
+  for(let n=0;n<4&&!ok;n++){
+   const srv=(await call({aksi:"daftar"})).daftar||{},L=group(flat());let retry=false;fin={};
+   for(const p of new Set([...Object.keys(srv),...Object.keys(L),...Object.keys(C.base)])){
+    const b=C.base[p]||{ts:"0",m:{}},l=L[p]||{};let sm={},sts=srv[p];
+    if(sts!==undefined){if(sts===b.ts)sm=b.m;else{const r=await call({aksi:"baca",bagian:p});sm=de(r.json);sts=r.diperbarui}}
+    const M=merge(l,b.m,sm);fin[p]=M;
+    if(!eq(M,sm)){const r=await call({aksi:"simpan",bagian:p,json:ser(M),dasar:sts===undefined?"0":sts},true);
+     if(r.galat==="bentrok"){retry=true;break}C.base[p]={ts:r.diperbarui,m:M}}
+    else if(sts!==undefined)C.base[p]={ts:sts,m:M};else delete C.base[p]}
+   ok=!retry}
+  if(!ok)throw new Error("bentrok");
+  if(ver!==v0)again=true;else{const U=Object.assign({},...Object.values(fin));
+   if(!eq(U,flat())){apply(U);try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}render()}}
+  const n=new Date();C.last=String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0");sv();set("ok")
+ }catch(e){sv();if(e.galat==="grup_atau_pin_salah"){set("gagal");toast("Grup atau PIN tidak valid lagi")}
+  else if(e.galat==="terlalu_besar"){set("gagal");toast("Data terlalu besar untuk disimpan")}
+  else set(e instanceof TypeError||e.name==="AbortError"||navigator.onLine===false?"offline":"gagal")}
+ finally{busy=false;if(again){again=false;setTimeout(run,500)}}}
+function dirty(){ver++;if(!C.grup)return;set("tunda");clearTimeout(tmr);tmr=setTimeout(run,2500)}
+function open(){
+ if(C.grup){modal(`<h2>Sinkron online</h2><p style="margin:4px 0 10px;color:var(--mut);font-size:13px">Grup: <b>${C.grup}</b><br>Status: ${LB[$("sync").dataset.s]||""}${C.last?" · terakhir "+C.last:""}</p><div class="f"><button class="btn" id="snw" style="flex:1">Sinkron sekarang</button></div><div class="f"><button class="btn del" id="sot" style="flex:1">Keluar dari grup</button><button class="btn alt" data-x style="flex:1">Tutup</button></div>`);
+  $("snw").onclick=()=>{close();run()};
+  $("sot").onclick=()=>{C={grup:"",pin:"",base:{},last:""};sv();set("lokal");close();toast("Keluar. Data tetap ada di HP ini")};return}
+ modal(`<h2>Sinkron online</h2><p style="margin:4px 0 8px;color:var(--mut);font-size:13px">Masuk dengan kode grup dan PIN dari pengurus agar data ronda sama di semua HP.</p><label>Kode grup</label><input id="sg" autocapitalize="none" autocomplete="off" placeholder="mis. rt03-rw05"><label>PIN</label><input id="sp" type="password" inputmode="numeric" autocomplete="off"><div class="f"><button class="btn alt" data-x style="flex:1">Batal</button><button class="btn" id="sgo" style="flex:1">Masuk</button></div>`);
+ $("sgo").onclick=async()=>{const g=$("sg").value.trim().toLowerCase(),p=$("sp").value.trim();if(!g||!p){toast("Isi kode grup dan PIN");return}
+  const old=C;C={grup:g,pin:p,base:{},last:""};let d;
+  try{d=(await call({aksi:"daftar"})).daftar||{}}catch(e){C=old;toast(e.galat==="grup_atau_pin_salah"?"Kode grup atau PIN salah":"Tidak bisa terhubung. Cek internet");return}
+  const has=Object.keys(d).length>0,mine=S.warga.length>0||Object.keys(S.rec).length>0,go=()=>{if(has){S.cfg={rt:"",rw:"",tarif:500};S.warga=[];S.rec={};S.kas={};S.done={};S.nid=1}sv();close();toast("Terhubung ke grup "+g);run()};
+  if(has&&mine||!has&&mine){modal(`<h2>${has?"Ganti data di HP ini?":"Unggah data HP ini?"}</h2><p>${has?"Data di HP ini akan diganti dengan data online grup <b>"+g+"</b>.":"Grup <b>"+g+"</b> masih kosong. Data di HP ini akan diunggah sebagai data awal."}</p><div class="f"><button class="btn alt" id="sbk" style="flex:1">Batal</button><button class="btn" id="sye" style="flex:1">Lanjut</button></div>`);
+   $("sbk").onclick=()=>{C=old;close()};$("sye").onclick=go}else go()}}
+window.SYNC={dirty,open,run};
+$("sync").onclick=open;set(C.grup?"tunda":"lokal");
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")run()});
+addEventListener("online",run);setInterval(()=>{if(document.visibilityState==="visible")run()},POLL);
+if(C.grup)setTimeout(run,800);
+})();
 </script><script>
 if("serviceWorker"in navigator){
   const had=navigator.serviceWorker.controller;let reloaded=false;
