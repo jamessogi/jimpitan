@@ -358,7 +358,7 @@ async function expF(k,r){
     toast("Laporan diunduh ✓")
   }catch(e){if(!e||e.code!=="declined")toast("Gagal mengunduh")}
 }
-function repR(){const d=day();let tot=0;const rows=S.warga.map((w,i)=>{const r=d[w.id],ok=r&&r.a>0;if(ok)tot+=r.a;const q=[i+1,w.name,w.kk,tarif(w),ok?r.a:0,ok?r.t:"-",ok?"Sudah":"BELUM"];if(!ok)q.b=1;return q});return{title:"Laporan Jimpitan RT "+S.cfg.rt+" / RW "+S.cfg.rw,sub:lbl(date),head:["No","Nama Warga","KK","Setoran Dasar","Setoran (Rp)","Jam","Status"],rows,foot:["","TOTAL","","",tot,"",""],w:[5,28,6,15,14,8,10],al:["c","l","c","r","r","c","c"],file:"Laporan_Jimpitan_"+date}}
+function repR(){const d=day();let tot=0;const rows=S.warga.map((w,i)=>{const r=d[w.id],ok=r&&r.a>0;if(ok)tot+=r.a;const q=[i+1,w.name,w.kk,tarif(w),ok?r.a:0,ok?r.t:"-",ok?"Sudah":"BELUM"];if(!ok)q.hl=[4,5,6];return q});return{title:"Laporan Jimpitan RT "+S.cfg.rt+" / RW "+S.cfg.rw,sub:lbl(date),head:["No","Nama Warga","KK","Setoran Dasar","Setoran (Rp)","Jam","Status"],rows,foot:["","TOTAL","","",tot,"",""],w:[5,28,6,15,14,8,10],al:["c","l","c","r","r","c","c"],file:"Laporan_Jimpitan_"+date}}
 function repK(){const ds=Object.keys(S.rec).filter(d=>Object.keys(S.rec[d]).length&&ksel.has(d)).sort(),N=ds.length,NW=S.warga.length,rows=[],
   title="Rincian Setoran Jimpitan RT "+S.cfg.rt+" / RW "+S.cfg.rw,sub=N?(N>1?lbl(ds[0])+" s/d "+lbl(ds[N-1]):lbl(ds[0]))+" ("+N+" malam)":"",file="Rincian_Jimpitan_"+iso(new Date());
   if(N>1){
@@ -368,8 +368,8 @@ function repK(){const ds=Object.keys(S.rec).filter(d=>Object.keys(S.rec[d]).leng
       a.forEach((v,j)=>{dt[j]+=v;if(v>0)nn[j]++;else q.hl.push(4+j)});if(!t)q.hl.push(4+N);q.bc=4+N;rows.push(q)});
     const t1=["","Total Setoran","","",...dt,dt.reduce((p,c)=>p+c,0)];t1.s=1;rows.push(t1);
     const t2=["","Warga Setor","","",...nn.map(n=>n+" / "+NW+" warga"),""];t2.s=1;t2.ctr=4;rows.push(t2);
-    const t3=["","Status Kas","","",...ds.map(d=>S.kas[d]?"Disetor "+S.kas[d].t:"Belum disetor"),String(nw.getHours()).padStart(2,"0")+":"+String(nw.getMinutes()).padStart(2,"0")];t3.s=1;t3.ctr=4;rows.push(t3);
-    return{title,sub,head,rows,foot:null,w:[5,24,6,13,...ds.map(()=>15),15],al:["c","l","c","r",...ds.map(()=>"r"),"r"],land:N>3,px:1080+(N-1)*160,file}
+    const t3=["","Status Kas","","",...ds.map(d=>S.kas[d]?"Disetor "+S.kas[d].t:"Belum disetor"),"Dicetak "+String(nw.getHours()).padStart(2,"0")+":"+String(nw.getMinutes()).padStart(2,"0")];t3.s=1;t3.ctr=4;rows.push(t3);
+    return{title,sub,head,rows,foot:null,w:[5,24,6,13,...ds.map(()=>15),17],al:["c","l","c","r",...ds.map(()=>"r"),"r"],land:N>3,px:1080+(N-1)*160,file}
   }
   ds.forEach(d=>{const r=S.rec[d],k=S.kas[d];let dt=0,n=0;
     const h=["",lbl(d),"","","",k?"Disetor "+k.t:"Belum disetor"];h.h=1;rows.push(h);
